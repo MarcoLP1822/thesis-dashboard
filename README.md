@@ -1,20 +1,31 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Dotto
 
-# Run and deploy your AI Studio app
+> **In breve.** Un assistente per scrivere la tesi. Carichi le tue fonti (PDF e Word), lui le divide in pezzi e le rende ricercabili; poi ci chatti e risponde basandosi sui tuoi documenti, citando ogni volta da quale file viene l'informazione. Le citazioni utili si possono salvare.
+>
+> **A che punto è:** funzionante, ma senza login e quindi non pensato per un uso pubblico. La revisione in [AUDIT.md](AUDIT.md) lo considera non pronto per un uso pubblico. Ultimo lavoro: marzo 2026.
 
-This contains everything you need to run your app locally.
+## Avvio
 
-View your app in AI Studio: https://ai.studio/apps/41a6ea50-cfe1-4271-93fe-d6880d3e677a
+Servono Node.js, un progetto [Supabase](https://supabase.com) e una chiave Anthropic.
 
-## Run Locally
+1. Crea le tabelle eseguendo in ordine i file di `supabase/migrations/` nel progetto Supabase.
+2. Copia `.env.example` in `.env` e compila i valori. Restano solo sul server: non finiscono mai nella pagina.
+3. Avvia:
 
-**Prerequisites:**  Node.js
+```bash
+npm install
+npx vercel dev
+```
 
+`npm run dev` avvia solo l'interfaccia, senza le funzioni in `api/`, quindi senza chat né caricamento file.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Come è fatto
+
+| Parte | Cosa fa |
+|---|---|
+| `src/` | L'interfaccia (React + Vite): libreria delle fonti, chat, citazioni salvate, impostazioni |
+| `src/lib/pdf-parser.ts` | Estrae il testo da PDF e Word, pagina per pagina |
+| `api/` | Funzioni serverless per Vercel: file, ricerca, chat con Claude, sessioni, citazioni |
+| `api/_lib/` | Divisione in pezzi del testo, ricerca full-text e collegamento a Supabase |
+| `supabase/migrations/` | Struttura del database e ricerca full-text |
+| `docs/tasks/` | Piano di lavoro della gestione file su Supabase |
